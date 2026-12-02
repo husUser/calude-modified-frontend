@@ -1,5 +1,6 @@
 import { Navigate, Outlet } from "react-router-dom";
 import useAuthUser from "react-auth-kit/hooks/useAuthUser";
+import ChatAssistant from "../ChatAssistant/ChatAssistant.jsx";
 
 const PrivateRoute = () => {
   const auth = useAuthUser();
@@ -15,7 +16,14 @@ const PrivateRoute = () => {
     return <Navigate to="/verifyLogIn" replace />;
   }
 
-  return <Outlet />; // Render child routes if authentication checks pass
+  // Render child routes if authentication checks pass, plus the help assistant
+  // (only ever shown to logged-in, verified users)
+  return (
+    <>
+      <Outlet />
+      <ChatAssistant />
+    </>
+  );
 };
 
 export default PrivateRoute;

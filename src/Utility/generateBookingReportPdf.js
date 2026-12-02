@@ -38,8 +38,15 @@ const MARGIN = { top: 30, left: 8, right: 8, bottom: 14 };
  * @param {Array}  args.records   rows from GET /report/getBookingReport
  * @param {string} args.fromDate  display string DD/MM/YYYY
  * @param {string} args.toDate    display string DD/MM/YYYY
+ * @param {string} [args.equipmentName]  shown in the header when the report
+ *                                is for one equipment; omit for all equipment
  */
-export function buildBookingReportPdf({ records, fromDate, toDate }) {
+export function buildBookingReportPdf({
+  records,
+  fromDate,
+  toDate,
+  equipmentName,
+}) {
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
   const pageWidth = doc.internal.pageSize.getWidth();
 
@@ -53,7 +60,13 @@ export function buildBookingReportPdf({ records, fromDate, toDate }) {
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(10);
-    doc.text(`From: ${fromDate} - To: ${toDate}`, MARGIN.left, 21);
+    doc.text(
+      `From: ${fromDate} - To: ${toDate}   |   Equipment: ${
+        equipmentName || "All Equipment"
+      }`,
+      MARGIN.left,
+      21,
+    );
     doc.text(`Total records: ${records.length}`, pageWidth - MARGIN.right, 21, {
       align: "right",
     });

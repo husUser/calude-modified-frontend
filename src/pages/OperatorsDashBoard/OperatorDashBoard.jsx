@@ -4,6 +4,8 @@ import { useEffect, useState } from 'react';
 import { axiosInstance } from '../../Utility/urlInstance';
 import { useParams, Link } from 'react-router-dom';  
 import useAuthUser from 'react-auth-kit/hooks/useAuthUser';
+import useAuthHeader from 'react-auth-kit/hooks/useAuthHeader';
+import { toast } from 'react-toastify';
 import Button from '@mui/material/Button';
 import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
@@ -22,7 +24,10 @@ function OperatorDashBoard() {
   const [selectedResultId, setSelectedResultId] = useState(null);  
   const [rowIndex, setRowIndex] = useState(null);  
   const [bookingIdFilter, setBookingIdFilter] = useState("");  // Step 1: Add filter state
+  const [deleteTarget, setDeleteTarget] = useState(null);  // resultId of the booking awaiting delete confirmation
+  const [deleting, setDeleting] = useState(false);
   const auth = useAuthUser();
+  const authHeader = useAuthHeader();
   const userId = auth.userId;
 
   useEffect(() => {
@@ -31,7 +36,9 @@ function OperatorDashBoard() {
 console.log(userId)
   const getUserBookings = async () => {
     try {
-      const res = await axiosInstance.get(`/result/findAllBookingForOperator/${userId}`);
+      const res = await axiosInstance.get(`/result/findAllBookingForOperator/${userId}`, {
+        headers: { Authorization: authHeader },
+      });
       if (res?.status === 200) {
         if (res?.data.results.length === 0) {
           setMessage("No booking history found");
@@ -100,6 +107,45 @@ console.log(userId)
     }
   };
 
+  // Delete Booking: open the confirmation modal for one specific booking
+  const handleDeleteBookingClick = (resultId) => {
+    setDeleteTarget(resultId);
+  };
+
+  const handleDeleteDialogClose = () => {
+    if (deleting) return;
+    setDeleteTarget(null);
+  };
+
+  // Only runs after the operator confirms in the modal
+  const handleConfirmDeleteBooking = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      const res = await axiosInstance.delete(
+        `/result/cancelBookingByOperator/${deleteTarget}`,
+        { headers: { Authorization: authHeader } },
+      );
+
+      if (res.status === 200) {
+        // Remove the row straight away; getUserBookings() does not clear the
+        // list when the operator has no bookings left, so rely on this too.
+        setBookingHistory(prev => prev.filter(b => b.resultId !== deleteTarget));
+        setFilteredBookings(prev => prev.filter(b => b.resultId !== deleteTarget));
+        toast.success('Booking deleted successfully.');
+        getUserBookings();
+      }
+    } catch (error) {
+      toast.error(
+        error?.response?.data?.errors?.[0] ||
+          'Failed to delete the booking. Please try again.',
+      );
+    } finally {
+      setDeleting(false);
+      setDeleteTarget(null);
+    }
+  };
+
   // Step 2: Add function to handle filter change
   const handleFilterChange = (event) => {
     const filterValue = event.target.value;
@@ -119,6 +165,8 @@ console.log(userId)
   const columns = [
     { field: 'firstName', headerName: 'Student Name', width: 190 },
     { field: 'instituteId', headerName: 'Student Ins. Id', width: 120 },
+    { field: 'email', headerName: 'Student Email', width: 230 },
+    { field: 'mobileNumber', headerName: 'Contact Number', width: 140 },
     { field: 'EquipmentName', headerName: 'Equipment name', width: 130 },
     { field: 'bookedDate', headerName: 'Date of booking', width: 120 },
     { field: 'slotDate', headerName: 'Slot Date', width: 90 },
@@ -161,6 +209,22 @@ console.log(userId)
           </Button>
         );
       }
+    },
+    {
+      field: 'deleteBooking',
+      headerName: 'Delete Booking',
+      width: 170,
+      renderCell: (params) => {
+        return (
+          <Button
+            variant="outlined"
+            color="error"
+            onClick={() => handleDeleteBookingClick(params.row.resultId)}
+          >
+            Delete Booking
+          </Button>
+        );
+      }
     }
   ];
 
@@ -198,6 +262,8 @@ console.log(userId)
             resultId: booking.resultId, 
             firstName: booking.User.firstName,
             instituteId: booking.User.instituteId,
+            email: booking.User.email,
+            mobileNumber: booking.User.mobileNumber,
             EquipmentName: booking.Equipment.equipmentName,
             bookedDate: booking.bookedDate,
             operatorStatusConfirmation: booking.operatorStatusConfirmation,
@@ -235,6 +301,41 @@ console.log(userId)
           </Button>
           <Button onClick={handleConfirmDontShow} variant="contained" color="error">
             Continue
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Delete Booking confirmation */}
+      <Dialog
+        open={!!deleteTarget}
+        onClose={handleDeleteDialogClose}
+        PaperProps={{
+          style: {
+            backgroundColor: '#565D8E',
+            color: '#ffffff',
+          },
+        }}
+      >
+        <DialogTitle style={{ color: '#ffffff' }}>Are you sure?</DialogTitle>
+        <DialogContent style={{ color: '#ffffff' }}>
+          This booking will be permanently deleted and the slot will become
+          available again.
+        </DialogContent>
+        <DialogActions>
+          <Button
+            onClick={handleDeleteDialogClose}
+            disabled={deleting}
+            style={{ color: '#ffffff' }}
+          >
+            Cancel
+          </Button>
+          <Button
+            onClick={handleConfirmDeleteBooking}
+            disabled={deleting}
+            variant="contained"
+            color="error"
+          >
+            {deleting ? 'Deleting...' : 'Yes'}
           </Button>
         </DialogActions>
       </Dialog>

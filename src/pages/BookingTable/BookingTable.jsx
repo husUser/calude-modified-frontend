@@ -8,6 +8,7 @@ import useAuthUser from "react-auth-kit/hooks/useAuthUser";
 import Header from "../../components/Header/Header";
 import { toast } from "react-toastify";
 import Tooltip from "@mui/material/Tooltip";
+import { ALL_SLOTS } from "../../Utility/bookingSlots";
 
 function BookingTable() {
   // Maps keyed by `${time}-${yyyy-mm-dd}` -> status text (e.g. "Booked")
@@ -27,6 +28,30 @@ function BookingTable() {
   const location = useLocation();
   const queryParams = new URLSearchParams(location.search);
   const equipmentId = queryParams.get("equipmentId");
+
+  // Which time rows this equipment opens for booking. null = all rows (full
+  // display, also the fallback if the equipment can't be loaded).
+  const [allowedSlots, setAllowedSlots] = useState(null);
+  const [slotsLoaded, setSlotsLoaded] = useState(false);
+
+  useEffect(() => {
+    if (!equipmentId) return;
+    const loadSlots = async () => {
+      try {
+        const res = await axiosInstance.get(
+          `/equipments/getSingleEquipmentDetails/${equipmentId}`,
+        );
+        const slots = res?.data?.data?.bookingSlots;
+        setAllowedSlots(Array.isArray(slots) && slots.length > 0 ? slots : null);
+      } catch (error) {
+        console.error("Error fetching equipment slot timings:", error);
+        setAllowedSlots(null);
+      } finally {
+        setSlotsLoaded(true);
+      }
+    };
+    loadSlots();
+  }, [equipmentId]);
 
   useEffect(() => {
     if (equipmentId) {
@@ -376,25 +401,34 @@ function BookingTable() {
   // -------------------------
   // Table columns & data
   // -------------------------
+  // Rows shown: the equipment's open slots, plus any other row that still has
+  // a booking in the displayed days (so an existing booking never disappears
+  // if the operator later changes the timings). Nothing is shown until the
+  // equipment's timings are known, to avoid a flash of the full table.
+  const visibleSlots = useMemo(() => {
+    if (equipmentId && !slotsLoaded) return [];
+    if (!allowedSlots) return ALL_SLOTS;
+    const dayKeys = daysOfWeek.map((d) => toIsoKey(d));
+    return ALL_SLOTS.filter(
+      (slot) =>
+        allowedSlots.includes(slot) ||
+        dayKeys.some((key) => bookedSlots[`${slot}-${key}`]),
+    );
+  }, [equipmentId, slotsLoaded, allowedSlots, daysOfWeek, bookedSlots]);
+
   const data = useMemo(
     () =>
-      [
-        { Time: "9AM-10AM" },
-        { Time: "10AM-11AM" },
-        { Time: "11AM-12PM" },
-        { Time: "12PM-1PM" },
-        { Time: "2PM-3PM" },
-        { Time: "3PM-4PM" },
-        { Time: "4PM-5PM" },
-      ].map((row) => ({
-        ...row,
-        ...Object.fromEntries(
-          Array(14)
-            .fill(null)
-            .map((_, i) => [`Day${i}`, "Book"]),
-        ),
-      })),
-    [],
+      visibleSlots
+        .map((slot) => ({ Time: slot }))
+        .map((row) => ({
+          ...row,
+          ...Object.fromEntries(
+            Array(14)
+              .fill(null)
+              .map((_, i) => [`Day${i}`, "Book"]),
+          ),
+        })),
+    [visibleSlots],
   );
 
   const columns = useMemo(() => {
@@ -467,6 +501,22 @@ function BookingTable() {
                         // try to find a blocking record that matches the day (supporting expected schema)
                         const currentYear = dayDate.getFullYear();
                         const matched = blockingData.find((block) => {
+                          // A block can be for one equipment only. Blocks with
+                          // no equipment (older ones) apply to all equipment.
+                          if (block.equipmentId && block.equipmentId !== equipmentId) {
+                            return false;
+                          }
+                          // A slot block only covers its range of time rows;
+                          // a block without a range covers the whole day.
+                          if (block.slotStart) {
+                            const at = ALL_SLOTS.indexOf(time);
+                            if (
+                              at < ALL_SLOTS.indexOf(block.slotStart) ||
+                              at > ALL_SLOTS.indexOf(block.slotEnd)
+                            ) {
+                              return false;
+                            }
+                          }
                           // if backend provides blockingDate or a composite blockingMonth & blockingNumber
                           if (block.blockingDate) {
                             const bdDate =
@@ -494,6 +544,11 @@ function BookingTable() {
                             matched.blockingMessage || "Blocked";
                         }
                       }
+
+                      // Row not open for booking on this equipment (an existing
+                      // booking in it is still shown as Booked)
+                      const isSlotClosed =
+                        !!allowedSlots && !allowedSlots.includes(time);
 
                       // Build cell style & text
                       let cellStyle = {};
@@ -524,6 +579,15 @@ function BookingTable() {
                             cursor: "not-allowed",
                           };
                           cellText = blockingMessage || "Blocked";
+                        }
+                        // slot not offered by this equipment
+                        else if (isSlotClosed && !isServerBooked) {
+                          cellStyle = {
+                            backgroundColor: "#7a7f87",
+                            color: "white",
+                            cursor: "not-allowed",
+                          };
+                          cellText = "Not available";
                         }
                         // past time slots
                         else if (
@@ -567,6 +631,7 @@ function BookingTable() {
                         !isServerBooked &&
                         !isBlockedByBlocking &&
                         cellText !== "Holiday" &&
+                        cellText !== "Not available" &&
                         cellText !== "Closed without booking";
 
                       const tdElement = (

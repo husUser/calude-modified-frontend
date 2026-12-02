@@ -37,6 +37,7 @@ function DashboardHeader() {
       { to: "/operatorList", label: "Operator Dashboard" },
       { to: "/addEquipments", label: "Add Equipment" },
       { to: "/myBookings", label: "My Booking" },
+      { to: "/generateReport", label: "Report" },
       // { to: "/information", label: "Information" },
     ],
     2: [
@@ -64,6 +65,7 @@ function DashboardHeader() {
       { to: "/addProfessors", label: "Add Faculty" },
       { to: "/ListOfAllUsers", label: "All Users" },
       { to: "/userRoleUpdate", label: "Privilege" },
+      { to: "/verifyStudent", label: "Verify Student" },
       // { to: "/deleteOldData", label: "Clean Old Data" },
       { to: "/blockBooking", label: "Block Booking" },
       { to: "/EquipStatusUpdate", label: "Alter Equipment Status" },

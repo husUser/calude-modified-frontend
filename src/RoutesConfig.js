@@ -24,6 +24,7 @@ import EmailForPasswordForProfessors from "./pages/EmailForPassword/EmailForPass
 import AddProfessors from "./pages/AddProfessors/AddProfessors.jsx";
 import ListOfUsers from "./pages/ListOfUsersForAdmin/ListOfUsers.jsx";
 import UserRoleUpdater from "./pages/userRoleUpdator/UserRoleUpdater.jsx";
+import VerifyStudent from "./pages/VerifyStudent/VerifyStudent.jsx";
 import DeleteRecords from "./pages/deleteOldRecords/DeleteRecords.jsx";
 import OperatorUpdating from "./pages/OperatorUpdating/OperatorUpdating.jsx";
 import ContactForm from "./pages/ContactForm/ContactForm.jsx";
@@ -186,6 +187,14 @@ const RoutesConfig = () => {
           element={
             <Layout>
               <ListOfUsers />
+            </Layout>
+          }
+        />
+        <Route
+          path="/verifyStudent"
+          element={
+            <Layout>
+              <VerifyStudent />
             </Layout>
           }
         />

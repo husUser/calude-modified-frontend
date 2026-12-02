@@ -20,6 +20,13 @@ import ConfirmDeleteModal from "../../components/ConfirmDeleteModal/ConfirmDelet
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css"; // Import the toastify CSS
 import EquipmentTransfer from "../EquipmentTransfer/EquipmentTransfer.jsx";
+import EquipmentSlotTimings from "../EquipmentSlotTimings/EquipmentSlotTimings.jsx";
+import SlotSelector from "../../components/SlotSelector/SlotSelector.jsx";
+import {
+  FULL_SELECTION,
+  isSelectionComplete,
+  selectionToSlots,
+} from "../../Utility/bookingSlots.js";
 // !----------------------
 
 function AddEquipment() {
@@ -32,6 +39,8 @@ function AddEquipment() {
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [selectedEquipmentId, setSelectedEquipmentId] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
+  // Booking rows: "full" display or 1-6 chosen time slots
+  const [slotSelection, setSlotSelection] = useState(FULL_SELECTION);
   const [signUpData, setSignUpData] = useState({
     equipmentName: "",
     equipmentModel: "",
@@ -66,10 +75,19 @@ function AddEquipment() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!isSelectionComplete(slotSelection)) {
+      toast.error("Please select a time for every booking row.");
+      return;
+    }
+
     setLoading(true);
 
     try {
-      await axiosInstance.post("/equipments/equipmentDetails", signUpData);
+      await axiosInstance.post("/equipments/equipmentDetails", {
+        ...signUpData,
+        bookingSlots: selectionToSlots(slotSelection),
+      });
 
       // Display success toast
       toast.success("Equipment Added Successfully");
@@ -194,7 +212,16 @@ function AddEquipment() {
             <MDBCard>
               <MDBCardBody
                 className="p-5 position-relative overflow-hidden"
-                style={{ height: "650px" }}
+                style={{
+                  // grows with the optional slot selects (one per chosen row)
+                  height: `${
+                    650 +
+                    62 +
+                    (slotSelection.count === "full"
+                      ? 0
+                      : 62 * Number(slotSelection.count))
+                  }px`,
+                }}
               >
                 <div
                   className="form-transition-container"
@@ -270,6 +297,11 @@ function AddEquipment() {
                           </option>
                         ))}
                       </select>
+
+                      <SlotSelector
+                        value={slotSelection}
+                        onChange={setSlotSelection}
+                      />
 
                       <MDBBtn
                         className="w-100 mb-4"
@@ -370,6 +402,7 @@ function AddEquipment() {
         </div>
 
         <EquipmentTransfer />
+        <EquipmentSlotTimings />
       </MDBContainer>
 
       <ConfirmDeleteModal

@@ -1,0 +1,26 @@
+/* EquipmentSlotTimings.module.css - same look as EquipmentTransfer */
+.listContainer {
+  margin: 120px;
+  border-radius: 10px;
+}
+
+.listTitle {
+  color: #1f6f5c;
+}
+
+.hint {
+  color: #ffffff;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.modalBody {
+  min-width: 300px;
+  padding-top: 8px;
+}
+
+@media (max-width: 767px) {
+  .listContainer {
+    margin: 24px 8px;
+  }
+}
