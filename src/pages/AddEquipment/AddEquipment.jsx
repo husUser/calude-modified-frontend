@@ -49,7 +49,9 @@ function AddEquipment() {
     maxBookingsPerTwoWeeks: "",
     operatorId: "",
     workingStatus: true, // assuming default to true
+    bookingType: "normal", // "batch" = sample-batch equipment such as CHNS
   });
+  const isBatch = signUpData.bookingType === "batch";
 
   // Fetch operators on component mount
   useEffect(() => {
@@ -76,7 +78,7 @@ function AddEquipment() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!isSelectionComplete(slotSelection)) {
+    if (!isBatch && !isSelectionComplete(slotSelection)) {
       toast.error("Please select a time for every booking row.");
       return;
     }
@@ -86,7 +88,7 @@ function AddEquipment() {
     try {
       await axiosInstance.post("/equipments/equipmentDetails", {
         ...signUpData,
-        bookingSlots: selectionToSlots(slotSelection),
+        bookingSlots: isBatch ? null : selectionToSlots(slotSelection),
       });
 
       // Display success toast
@@ -94,7 +96,10 @@ function AddEquipment() {
       getEquipmentList();
     } catch (error) {
       // Display error toast
-      toast.error("Failed to add equipment. Please try again.");
+      toast.error(
+        error?.response?.data?.message ||
+          "Failed to add equipment. Please try again.",
+      );
     } finally {
       setLoading(false);
     }
@@ -158,6 +163,7 @@ function AddEquipment() {
   const columns = [
     { field: "equipmentName", headerName: "Equipment Name", width: 130 },
     { field: "equipmentModel", headerName: "Equipment Model", width: 130 },
+    { field: "bookingTypeLabel", headerName: "Booking type", width: 120 },
     { field: "guidelines", headerName: "Guideline", width: 220 },
     {
       field: "maxBookingsPerTwoWeeks",
@@ -217,9 +223,12 @@ function AddEquipment() {
                   height: `${
                     650 +
                     62 +
-                    (slotSelection.count === "full"
+                    (isBatch
                       ? 0
-                      : 62 * Number(slotSelection.count))
+                      : 62 +
+                        (slotSelection.count === "full"
+                          ? 0
+                          : 62 * Number(slotSelection.count)))
                   }px`,
                 }}
               >
@@ -259,6 +268,18 @@ function AddEquipment() {
                         name="equipmentModel"
                         onChange={handleInputChange}
                       />
+                      <select
+                        className="form-select mb-4"
+                        name="bookingType"
+                        aria-label="Booking type"
+                        value={signUpData.bookingType}
+                        onChange={handleInputChange}
+                      >
+                        <option value="normal">Normal (slot table)</option>
+                        <option value="batch">
+                          Sample batch (e.g. CHNS)
+                        </option>
+                      </select>
                       <MDBTextArea
                         wrapperClass="mb-4"
                         label="Guideline (600 characters)"
@@ -269,14 +290,22 @@ function AddEquipment() {
                       />
                       <MDBInput
                         wrapperClass="mb-4"
-                        label="Max. Samples per slot"
+                        label={
+                          isBatch
+                            ? "Max. samples per person"
+                            : "Max. Samples per slot"
+                        }
                         type="text"
                         name="maxSamples"
                         onChange={handleInputChange}
                       />
                       <MDBInput
                         wrapperClass="mb-4"
-                        label="Max. Bookings (2 weeks)"
+                        label={
+                          isBatch
+                            ? "Professor sample quota (per 2 weeks)"
+                            : "Max. Bookings (2 weeks)"
+                        }
                         type="text"
                         name="maxBookingsPerTwoWeeks"
                         onChange={handleInputChange}
@@ -298,10 +327,12 @@ function AddEquipment() {
                         ))}
                       </select>
 
-                      <SlotSelector
-                        value={slotSelection}
-                        onChange={setSlotSelection}
-                      />
+                      {!isBatch && (
+                        <SlotSelector
+                          value={slotSelection}
+                          onChange={setSlotSelection}
+                        />
+                      )}
 
                       <MDBBtn
                         className="w-100 mb-4"
@@ -346,6 +377,10 @@ function AddEquipment() {
                   id: singleEquipment.equipmentId,
                   equipmentName: singleEquipment.equipmentName,
                   equipmentModel: singleEquipment.equipmentModel,
+                  bookingTypeLabel:
+                    singleEquipment.bookingType === "batch"
+                      ? "Sample batch"
+                      : "Normal",
                   guidelines: singleEquipment.guidelines,
                   maxBookingsPerTwoWeeks:
                     singleEquipment.maxBookingsPerTwoWeeks,

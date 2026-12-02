@@ -12,6 +12,7 @@ import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
 import TextField from '@mui/material/TextField';
+import BatchPanel from '../../components/BatchPanel/BatchPanel';
 
 function OperatorDashBoard() {
   const [bookingHistory, setBookingHistory] = useState([]);
@@ -26,13 +27,29 @@ function OperatorDashBoard() {
   const [bookingIdFilter, setBookingIdFilter] = useState("");  // Step 1: Add filter state
   const [deleteTarget, setDeleteTarget] = useState(null);  // resultId of the booking awaiting delete confirmation
   const [deleting, setDeleting] = useState(false);
+  const [batchEquipments, setBatchEquipments] = useState([]);  // this operator's sample-batch equipment (CHNS)
+  const [hideNotified, setHideNotified] = useState(false);
   const auth = useAuthUser();
   const authHeader = useAuthHeader();
   const userId = auth.userId;
 
   useEffect(() => {
     getUserBookings();
+    getBatchEquipments();
   }, []);
+
+  // Sample-batch equipment assigned to this operator get their own panel.
+  const getBatchEquipments = async () => {
+    try {
+      const res = await axiosInstance.get('/equipments/getAllEquipmentDetails');
+      const all = res?.data?.data || [];
+      setBatchEquipments(
+        all.filter(e => e.bookingType === 'batch' && e.operatorUserID === userId),
+      );
+    } catch (error) {
+      setBatchEquipments([]);
+    }
+  };
 console.log(userId)
   const getUserBookings = async () => {
     try {
@@ -169,8 +186,9 @@ console.log(userId)
     { field: 'mobileNumber', headerName: 'Contact Number', width: 140 },
     { field: 'EquipmentName', headerName: 'Equipment name', width: 130 },
     { field: 'bookedDate', headerName: 'Date of booking', width: 120 },
-    { field: 'slotDate', headerName: 'Slot Date', width: 90 },
+    { field: 'slotDate', headerName: 'Slot Date', width: 140 },
     { field: 'slotTime', headerName: 'Slot Time', width: 100 },
+    { field: 'sampleCount', headerName: 'Samples', width: 90, valueFormatter: (value) => (value == null ? '-' : value) },
     { field: 'displayBookingId', headerName: 'Booking ID', width: 90 },
     { field: 'studentConfirmation', headerName: 'Student Confirmation', width: 180 },
     { field: 'operatorStatusConfirmation', headerName: 'Operator Status Confirmation', width: 210 },
@@ -228,10 +246,38 @@ console.log(userId)
     }
   ];
 
+  // Sample-batch (CHNS) columns only appear for operators who have such bookings.
+  const hasBatch = batchEquipments.length > 0 || bookingHistory.some(b => b.sampleCount != null);
+  const notifiedColumn = {
+    field: 'notifiedAt',
+    headerName: 'Notified',
+    width: 120,
+    renderCell: (params) => {
+      if (!params.row.isBatch) return '-';
+      return params.row.notifiedAt
+        ? <span style={{ color: '#1b7f3b', fontWeight: 700 }}>&#10003; Notified</span>
+        : <span style={{ color: '#a15c00' }}>Waiting</span>;
+    }
+  };
+  const visibleColumns = hasBatch
+    ? [columns[0], notifiedColumn, ...columns.slice(1)]
+    : columns.filter(c => c.field !== 'sampleCount');
+
   return (
     <div>
       <h1 className='text-center mt-3 text-white'>Equipment Slot Booking History</h1>
 
+
+      {batchEquipments.map(eq => (
+        <BatchPanel
+          key={eq.equipmentId}
+          equipment={eq}
+          authHeader={authHeader}
+          onDataChanged={getUserBookings}
+          hideNotified={hideNotified}
+          onToggleHideNotified={() => setHideNotified(h => !h)}
+        />
+      ))}
 
       <TextField
         placeholder="Search by Booking ID"
@@ -257,7 +303,9 @@ console.log(userId)
         )}
 
         <DataGrid
-          rows={filteredBookings.map(booking => ({
+          rows={filteredBookings
+            .filter(booking => !(hideNotified && booking.notifiedAt))
+            .map(booking => ({
             id: booking.bookingId, 
             resultId: booking.resultId, 
             firstName: booking.User.firstName,
@@ -271,8 +319,11 @@ console.log(userId)
             displayBookingId: booking.displayBookingId,
             slotDate: booking.slotDate,
             slotTime: booking.slotTime,
+            sampleCount: booking.sampleCount,
+            notifiedAt: booking.notifiedAt,
+            isBatch: booking.sampleCount != null,
           }))}
-          columns={columns}
+          columns={visibleColumns}
           pagination
           pageSize={10}
           rowsPerPageOptions={[5, 10]}

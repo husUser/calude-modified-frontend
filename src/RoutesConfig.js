@@ -5,7 +5,7 @@ import PrivateRoute from "./components/PrivateRotue/PrivateRoute.jsx";
 // Import Pages
 import DashBoard from "./pages/DashBoard/DashBoard";
 import LogInSignUp from "./pages/LogInSignUp/LogInSignUp";
-import BookingTable from "./pages/BookingTable/BookingTable";
+import BookingEntry from "./pages/BookingTable/BookingEntry";
 import VerifyRequest from "./pages/verifyRequestPage/VerifyRequest";
 import PageNotFound from "./pages/PageNotFound/PageNotFound";
 import Layout from "./components/LayOut/LayOut";
@@ -125,7 +125,7 @@ const RoutesConfig = () => {
             </Layout>
           }
         />
-        <Route path="/bookingTable" element={<BookingTable />} />
+        <Route path="/bookingTable" element={<BookingEntry />} />
         <Route
           path="/professorDashboard"
           element={

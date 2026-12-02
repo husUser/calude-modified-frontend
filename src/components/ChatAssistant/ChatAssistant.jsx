@@ -7,11 +7,11 @@ import classes from "./ChatAssistant.module.css";
 
 const MAX_LENGTH = 300; // keep in step with the backend limit
 
-// Named after Sir M. Visvesvaraya (1861-1960), one of India's greatest engineers.
-const BOT_NAME = "Visvesvaraya";
+// Named after Charaka, the ancient Indian physician of the Charaka Samhita.
+const BOT_NAME = "Charaka";
 const INTRO = {
   from: "bot",
-  text: `Namaste! I am ${BOT_NAME}, your assistant, named after Sir M. Visvesvaraya, one of the greatest engineers of India. How may I help you today?`,
+  text: `Namaste! I am ${BOT_NAME}, your assistant, named after the ancient Indian physician and healer. How may I help you today?`,
   suggestions: [
     "How do I book a slot?",
     "Which equipment is available?",

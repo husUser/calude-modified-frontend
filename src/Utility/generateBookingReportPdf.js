@@ -28,6 +28,17 @@ const COLUMNS = [
   { header: "Booking ID", width: 18, get: (r) => r.displayBookingId },
 ];
 
+// Sample-batch bookings (CHNS) carry a sample count. When a report contains any,
+// a "Samples" column is added and three wide columns give up 14 mm to make room,
+// so the table still fills the page exactly. Reports without them are unchanged.
+const withSamplesColumn = (cols) => {
+  const narrower = { "Email": 33, "Professor Email": 33, "Equipment Name": 24 };
+  return [
+    ...cols.map((c) => (narrower[c.header] ? { ...c, width: narrower[c.header] } : c)),
+    { header: "Samples", width: 14, get: (r) => r.sampleCount },
+  ];
+};
+
 const MARGIN = { top: 30, left: 8, right: 8, bottom: 14 };
 
 /**
@@ -76,14 +87,18 @@ export function buildBookingReportPdf({
     doc.line(MARGIN.left, 24.5, pageWidth - MARGIN.right, 24.5);
   };
 
+  const hasSamples = records.some(
+    (r) => r.sampleCount !== null && r.sampleCount !== undefined,
+  );
+  const COLS = hasSamples ? withSamplesColumn(COLUMNS) : COLUMNS;
   const columnStyles = {};
-  COLUMNS.forEach((c, i) => {
+  COLS.forEach((c, i) => {
     columnStyles[i] = { cellWidth: c.width };
   });
 
   autoTable(doc, {
-    head: [COLUMNS.map((c) => c.header)],
-    body: records.map((r) => COLUMNS.map((c) => dash(c.get(r)))),
+    head: [COLS.map((c) => c.header)],
+    body: records.map((r) => COLS.map((c) => dash(c.get(r)))),
     startY: MARGIN.top,
     margin: MARGIN,
     theme: "grid",

@@ -6,6 +6,13 @@ import { useParams } from "react-router-dom";
 import useAuthUser from "react-auth-kit/hooks/useAuthUser";
 import Button from "@mui/material/Button"; // Importing MUI Button
 
+const formatBringBy = (iso) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
+  if (!m) return iso || "";
+  const names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${Number(m[3])} ${names[Number(m[2]) - 1]} ${m[1]}`;
+};
+
 function StudentsDashBoard() {
   const [bookingHistory, setBookingHistory] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -107,9 +114,44 @@ function StudentsDashBoard() {
     },
   ];
 
+  // Sample-batch bookings (CHNS) the operator has notified and not yet received.
+  const bringSamples = bookingHistory.filter(
+    (b) =>
+      b.notifiedAt &&
+      b.sampleCount != null &&
+      b.operatorStatusConfirmation === "booking reserved",
+  );
+
   return (
     <div>
       <h1 className="text-center mt-3 text-white">Student Booking History</h1>
+      {bringSamples.map((b) => (
+        <div
+          key={b.resultId}
+          role="alert"
+          style={{
+            width: "90%",
+            margin: "12px auto",
+            padding: "14px 18px",
+            background: "#fff3cd",
+            border: "2px solid #e0a800",
+            borderRadius: "8px",
+            color: "#533f03",
+          }}
+        >
+          <div style={{ fontSize: "1.25rem", fontWeight: 700 }}>Bring your samples</div>
+          <div>
+            {b.Equipment?.equipmentName}: hand over your <b>{b.sampleCount}</b> sample
+            {b.sampleCount === 1 ? "" : "s"} to the operator
+            {b.Equipment?.operatorName ? ` (${b.Equipment.operatorName}` : ""}
+            {b.Equipment?.operatorName && b.Equipment?.operatorPhoneNumber
+              ? `, ${b.Equipment.operatorPhoneNumber}`
+              : ""}
+            {b.Equipment?.operatorName ? ")" : ""} by <b>{formatBringBy(b.bringByDate)}</b>{" "}
+            (Booking ID {b.displayBookingId}).
+          </div>
+        </div>
+      ))}
       <div
         style={{
           width: "90%",
