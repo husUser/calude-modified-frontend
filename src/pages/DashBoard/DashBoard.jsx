@@ -146,9 +146,7 @@ function DashBoard() {
   // keep the highlighted option in view while using the arrow keys
   useEffect(() => {
     if (!open || !pickerRef.current) return;
-    const el = pickerRef.current.querySelector(
-      `[data-index="${activeIndex}"]`,
-    );
+    const el = pickerRef.current.querySelector(`[data-index="${activeIndex}"]`);
     if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest" });
   }, [activeIndex, open]);
 
@@ -168,7 +166,8 @@ function DashBoard() {
       setActiveIndex((i) => Math.max(i - 1, 0));
     } else if (e.key === "Enter") {
       e.preventDefault();
-      if (visibleOptions[activeIndex]) chooseOption(visibleOptions[activeIndex]);
+      if (visibleOptions[activeIndex])
+        chooseOption(visibleOptions[activeIndex]);
     } else if (e.key === "Escape") {
       e.preventDefault();
       closePicker();
@@ -206,12 +205,12 @@ function DashBoard() {
                   key={copy}
                   aria-hidden={copy === 1}
                 >
-                  {notification.map((note, index) => (
+                  {notification?.map((note, index) => (
                     <span
                       className={classes.tickerItem}
                       key={`${copy}-${note.notificationId || index}`}
                     >
-                      {note.notificationMessage}
+                      <FaBell /> {note.notificationMessage}
                     </span>
                   ))}
                 </span>
@@ -262,10 +261,7 @@ function DashBoard() {
                     Choose an instrument
                   </span>
                 )}
-                <FaChevronDown
-                  className={classes.chevron}
-                  aria-hidden="true"
-                />
+                <FaChevronDown className={classes.chevron} aria-hidden="true" />
               </button>
 
               {open && (
@@ -342,6 +338,7 @@ function DashBoard() {
               className={classes.cta}
               onClick={handleContinue}
               disabled={!selectedEquipment.id}
+              style={{ backgroundColor: "#0D6EFD", color: "#ffffff" }}
             >
               View available slots
             </button>
@@ -367,7 +364,10 @@ function DashBoard() {
         </div>
 
         <div className={classes.heroImage}>
-          <img src={cheg} alt="Engineer with a hard hat and plans in front of a chemical plant" />
+          <img
+            src={cheg}
+            alt="Engineer with a hard hat and plans in front of a chemical plant"
+          />
         </div>
       </div>
 
@@ -378,7 +378,10 @@ function DashBoard() {
           </h2>
           <ul className={classes.offlineList}>
             {notWorkingEquipments.map((equipment, i) => (
-              <li className={classes.offlineRow} key={equipment.equipmentId || i}>
+              <li
+                className={classes.offlineRow}
+                key={equipment.equipmentId || i}
+              >
                 <span
                   className={`${classes.led} ${classes.ledOff}`}
                   aria-hidden="true"

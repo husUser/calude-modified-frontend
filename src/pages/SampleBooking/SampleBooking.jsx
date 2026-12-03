@@ -120,6 +120,7 @@ function SampleBooking({ equipment }) {
               )}
               <MDBBtn
                 className="w-100"
+                style={{ backgroundColor: "#0D6EFD", color: "#ffffff" }}
                 color="success"
                 type="submit"
                 disabled={submitting}
@@ -135,7 +136,9 @@ function SampleBooking({ equipment }) {
         open={!!confirmed}
         PaperProps={{ style: { backgroundColor: "#565D8E", color: "#ffffff" } }}
       >
-        <DialogTitle style={{ color: "#ffffff" }}>Booking confirmed</DialogTitle>
+        <DialogTitle style={{ color: "#ffffff" }}>
+          Booking confirmed
+        </DialogTitle>
         <DialogContent style={{ color: "#ffffff" }}>
           <p>
             Your booking for <b>{confirmed?.sampleCount}</b> sample
