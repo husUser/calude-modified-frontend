@@ -366,9 +366,12 @@ function AddEquipment() {
           >
             List of Equipment
           </h2>
+          <p className={classes.hint}>
+            Every registered equipment, how it is booked and who operates it.
+          </p>
 
           {Equipments?.length > 0 ? (
-            <Paper sx={{ height: "90%", width: "96%", margin: "2%" }}>
+            <Paper sx={{ width: "100%" }}>
               {/* Conditionally render the message for admin users */}
               {message && (
                 <div
@@ -403,6 +406,7 @@ function AddEquipment() {
                 pageSizeOptions={[5, 10]}
                 checkboxSelection={false}
                 loading={loading}
+                autoHeight
                 sx={{ border: 2 }}
               />
             </Paper>

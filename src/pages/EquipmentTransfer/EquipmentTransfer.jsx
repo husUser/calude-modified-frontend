@@ -180,7 +180,7 @@ function EquipmentTransfer() {
     {
       field: "action",
       headerName: "Assign Operator",
-      width: 360,
+      width: 400,
       sortable: false,
       renderCell: (params) => (
         <div className={classes.actionCell}>
@@ -221,7 +221,7 @@ function EquipmentTransfer() {
 
   return (
     <div className={classes.mainDash}>
-      <MDBContainer fluid className="p-5 container">
+      <MDBContainer fluid className="p-0 container">
         <MDBRow>
           <MDBCol md="6" className="text-center text-md-start">
             <h1 className="my-5 display-3 fw-bold text-white">
@@ -256,9 +256,12 @@ function EquipmentTransfer() {
           >
             Equipment &amp; Assigned Operators
           </h2>
+          <p className={classes.hint}>
+            Choose a new operator for an equipment and press Update Operator.
+          </p>
 
           {equipments?.length > 0 ? (
-            <Paper sx={{ height: "90%", width: "98%", margin: "1%" }}>
+            <Paper sx={{ width: "100%" }}>
               <DataGrid
                 rows={equipments.map((equipment) => ({
                   id: equipment.equipmentId,
@@ -275,6 +278,7 @@ function EquipmentTransfer() {
                 checkboxSelection={false}
                 loading={pageLoading}
                 rowHeight={64}
+                autoHeight
                 sx={{ border: 2 }}
               />
             </Paper>

@@ -135,8 +135,8 @@ function EquipmentSlotTimings() {
   const paginationModel = { page: 0, pageSize: 10 };
 
   return (
-    <div>
-      <MDBContainer fluid className="p-5 container">
+    <div style={{ width: "100%" }}>
+      <MDBContainer fluid className="p-0 container">
         <div className={classes.listContainer}>
           <h2
             className={`text-center text-white text-decoration-underline m-4 ${classes.listTitle}`}
@@ -149,7 +149,7 @@ function EquipmentSlotTimings() {
           </p>
 
           {equipments.length > 0 ? (
-            <Paper sx={{ height: "90%", width: "98%", margin: "1%" }}>
+            <Paper sx={{ width: "100%" }}>
               <DataGrid
                 rows={equipments.map((equipment) => ({
                   id: equipment.equipmentId,
@@ -163,6 +163,7 @@ function EquipmentSlotTimings() {
                 checkboxSelection={false}
                 loading={pageLoading}
                 rowHeight={64}
+                autoHeight
                 sx={{ border: 2 }}
               />
             </Paper>

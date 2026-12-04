@@ -1,6 +1,8 @@
 /* EquipmentSlotTimings.module.css - same look as EquipmentTransfer */
 .listContainer {
-  margin: 120px;
+  width: 100%;
+  max-width: 1400px;
+  margin: 48px auto;
   border-radius: 10px;
 }
 

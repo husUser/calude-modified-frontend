@@ -1,5 +1,7 @@
 .mainDash{
-    height: 100vh;
+    /* was a fixed 100vh, which let the table run over the section below it */
+    height: auto;
+    width: 100%;
 }
 
 .equipment_row {
@@ -57,9 +59,18 @@
 
 
 .listContainer{
-   margin: 120px;
+   width: 100%;
+   max-width: 1400px;
+   margin: 48px auto;
    border-radius: 10px;
 }
+
+.hint {
+  color: #ffffff;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
 
 .listTitle {
    color: #1F6F5C;

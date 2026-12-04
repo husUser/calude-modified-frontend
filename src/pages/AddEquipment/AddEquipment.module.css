@@ -1,0 +1,79 @@
+.mainDash{
+    /* grows with its content (the tables below are taller than the screen);
+       a fixed 100vh made the sections overflow and overlap each other */
+    min-height: 100vh;
+    background: linear-gradient(45deg, #49a09d, #5f2c82);
+}
+
+.equipment_row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    justify-content: space-between;
+  }
+  
+  .equipment_item{
+    padding: 10px;
+    background-color: rgba(0, 0, 0, 0.1);
+    border-radius: 5px;
+    margin-bottom: 15px;
+  }
+  
+  .equipment_itemstrong {
+    display: block;
+    margin-bottom: 5px;
+  }
+  
+  /* Wider space for guidelines */
+  .guideline {
+    max-width: 600px;
+    word-wrap: break-word; /* To avoid long words breaking out */
+  }
+  
+  /* Responsive Layout */
+  @media (max-width: 767px) {
+    .equipment_item {
+      flex: 1 1 100%;
+    }
+  }
+  
+  @media (min-width: 768px) {
+    .equipment_item {
+      flex: 1 1 45%;
+    }
+  }
+  
+  @media (min-width: 1024px) {
+    .equipment_item {
+      flex: 1 1 22%;
+    }
+  }
+
+/* AddEquipment.module.css */
+.custom_hr {
+  border: 0;
+  height: 1px;
+  border-top: 1px solid white; /* This ensures visibility */
+  margin: 20px 0;
+  z-index: 1;
+}
+
+
+.listContainer{
+   /* same width and spacing for all three tables on this page */
+   width: 100%;
+   max-width: 1400px;
+   margin: 48px auto;
+   border-radius: 10px;
+}
+
+.hint {
+  color: #ffffff;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+
+.listTitle {
+   color: #662249;
+}
