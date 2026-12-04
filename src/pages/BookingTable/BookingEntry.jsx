@@ -3,9 +3,11 @@ import { useLocation } from "react-router-dom";
 import { axiosInstance } from "../../Utility/urlInstance";
 import BookingTable from "./BookingTable";
 import SampleBooking from "../SampleBooking/SampleBooking";
+import AmountBooking from "../AmountBooking/AmountBooking";
 
 // /bookingTable decides which booking screen to show. Sample-batch equipment
-// (CHNS) gets the sample-count form; everything else, including any failure to
+// (CHNS) gets the sample-count form, amount-based equipment (MilliQ water) the
+// litres + date + slot form; everything else, including any failure to
 // load the equipment, gets the normal slot table exactly as before.
 function BookingEntry() {
   const location = useLocation();
@@ -41,6 +43,9 @@ function BookingEntry() {
   }
   if (equipment?.bookingType === "batch") {
     return <SampleBooking equipment={equipment} />;
+  }
+  if (equipment?.bookingType === "amount") {
+    return <AmountBooking equipment={equipment} />;
   }
   return <BookingTable />;
 }

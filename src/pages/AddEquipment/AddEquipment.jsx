@@ -52,6 +52,8 @@ function AddEquipment() {
     bookingType: "normal", // "batch" = sample-batch equipment such as CHNS
   });
   const isBatch = signUpData.bookingType === "batch";
+  const isAmount = signUpData.bookingType === "amount"; // MilliQ water (litres)
+  const noSlots = isBatch || isAmount; // neither uses the slot-timings selector
 
   // Fetch operators on component mount
   useEffect(() => {
@@ -78,7 +80,7 @@ function AddEquipment() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!isBatch && !isSelectionComplete(slotSelection)) {
+    if (!noSlots && !isSelectionComplete(slotSelection)) {
       toast.error("Please select a time for every booking row.");
       return;
     }
@@ -88,7 +90,7 @@ function AddEquipment() {
     try {
       await axiosInstance.post("/equipments/equipmentDetails", {
         ...signUpData,
-        bookingSlots: isBatch ? null : selectionToSlots(slotSelection),
+        bookingSlots: noSlots ? null : selectionToSlots(slotSelection),
       });
 
       // Display success toast
@@ -223,7 +225,7 @@ function AddEquipment() {
                   height: `${
                     650 +
                     62 +
-                    (isBatch
+                    (noSlots
                       ? 0
                       : 62 +
                         (slotSelection.count === "full"
@@ -279,6 +281,9 @@ function AddEquipment() {
                         <option value="batch">
                           Sample batch (e.g. CHNS)
                         </option>
+                        <option value="amount">
+                          Amount based (e.g. MilliQ water)
+                        </option>
                       </select>
                       <MDBTextArea
                         wrapperClass="mb-4"
@@ -293,7 +298,9 @@ function AddEquipment() {
                         label={
                           isBatch
                             ? "Max. samples per person"
-                            : "Max. Samples per slot"
+                            : isAmount
+                              ? "Max. litres per booking"
+                              : "Max. Samples per slot"
                         }
                         type="text"
                         name="maxSamples"
@@ -304,7 +311,9 @@ function AddEquipment() {
                         label={
                           isBatch
                             ? "Professor sample quota (per 2 weeks)"
-                            : "Max. Bookings (2 weeks)"
+                            : isAmount
+                              ? "Professor litre quota (per 2 weeks)"
+                              : "Max. Bookings (2 weeks)"
                         }
                         type="text"
                         name="maxBookingsPerTwoWeeks"
@@ -327,7 +336,7 @@ function AddEquipment() {
                         ))}
                       </select>
 
-                      {!isBatch && (
+                      {!noSlots && (
                         <SlotSelector
                           value={slotSelection}
                           onChange={setSlotSelection}
@@ -380,7 +389,9 @@ function AddEquipment() {
                   bookingTypeLabel:
                     singleEquipment.bookingType === "batch"
                       ? "Sample batch"
-                      : "Normal",
+                      : singleEquipment.bookingType === "amount"
+                        ? "Amount based"
+                        : "Normal",
                   guidelines: singleEquipment.guidelines,
                   maxBookingsPerTwoWeeks:
                     singleEquipment.maxBookingsPerTwoWeeks,

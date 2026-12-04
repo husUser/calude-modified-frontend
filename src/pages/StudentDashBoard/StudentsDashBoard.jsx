@@ -79,6 +79,12 @@ function StudentsDashBoard() {
     { field: "bookedDate", headerName: "Date of booking", width: 120 },
     { field: "slotDate", headerName: "Slot Date", width: 120 },
     { field: "slotTime", headerName: "Slot Time", width: 120 },
+    {
+      field: "litres",
+      headerName: "Litres",
+      width: 90,
+      valueFormatter: (value) => (value == null ? "-" : value),
+    },
     { field: "displayBookingId", headerName: "Booking ID", width: 100 },
     {
       field: "operatorStatusConfirmation",
@@ -113,6 +119,10 @@ function StudentsDashBoard() {
       },
     },
   ];
+
+  // The Litres column only appears when the student has amount-based bookings (MilliQ water).
+  const hasLitres = bookingHistory.some((b) => b.litres != null);
+  const visibleColumns = columns.filter((c) => c.field !== "litres" || hasLitres);
 
   // Sample-batch bookings (CHNS) the operator has notified and not yet received.
   const bringSamples = bookingHistory.filter(
@@ -211,8 +221,9 @@ function StudentsDashBoard() {
             displayBookingId: booking.displayBookingId,
             slotDate: booking.slotDate,
             slotTime: booking.slotTime,
+            litres: booking.litres,
           }))}
-          columns={columns}
+          columns={visibleColumns}
           pagination
           pageSize={10}
           rowsPerPageOptions={[5, 10]}

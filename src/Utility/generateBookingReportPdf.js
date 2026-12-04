@@ -28,14 +28,23 @@ const COLUMNS = [
   { header: "Booking ID", width: 18, get: (r) => r.displayBookingId },
 ];
 
-// Sample-batch bookings (CHNS) carry a sample count. When a report contains any,
-// a "Samples" column is added and three wide columns give up 14 mm to make room,
-// so the table still fills the page exactly. Reports without them are unchanged.
-const withSamplesColumn = (cols) => {
-  const narrower = { "Email": 33, "Professor Email": 33, "Equipment Name": 24 };
+// Sample-batch bookings (CHNS) carry a sample count and amount-based bookings
+// (MilliQ water) carry litres. When a report contains any, a "Samples" and/or
+// "Litres" column (14 mm each) is added and some wide columns give up the same
+// width, so the table still fills the page exactly. Reports without them are
+// unchanged.
+const withExtraColumns = (cols, { samples, litres }) => {
+  const extras = [];
+  if (samples) extras.push({ header: "Samples", width: 14, get: (r) => r.sampleCount });
+  if (litres) extras.push({ header: "Litres", width: 14, get: (r) => r.litres });
+  // widths for 1 extra column / 2 extra columns (each set removes 14 / 28 mm)
+  const narrower =
+    extras.length === 1
+      ? { "Email": 33, "Professor Email": 33, "Equipment Name": 24 }
+      : { "Email": 30, "Professor Email": 30, "Equipment Name": 22, "Operator Name": 19, "Booking ID": 16 };
   return [
     ...cols.map((c) => (narrower[c.header] ? { ...c, width: narrower[c.header] } : c)),
-    { header: "Samples", width: 14, get: (r) => r.sampleCount },
+    ...extras,
   ];
 };
 
@@ -90,7 +99,13 @@ export function buildBookingReportPdf({
   const hasSamples = records.some(
     (r) => r.sampleCount !== null && r.sampleCount !== undefined,
   );
-  const COLS = hasSamples ? withSamplesColumn(COLUMNS) : COLUMNS;
+  const hasLitres = records.some(
+    (r) => r.litres !== null && r.litres !== undefined,
+  );
+  const COLS =
+    hasSamples || hasLitres
+      ? withExtraColumns(COLUMNS, { samples: hasSamples, litres: hasLitres })
+      : COLUMNS;
   const columnStyles = {};
   COLS.forEach((c, i) => {
     columnStyles[i] = { cellWidth: c.width };

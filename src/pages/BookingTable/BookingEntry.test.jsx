@@ -7,6 +7,7 @@ let mockSearch = "?equipmentId=e1";
 jest.mock("react-router-dom", () => ({ useLocation: () => ({ search: mockSearch }) }), { virtual: true });
 jest.mock("../../Utility/urlInstance", () => ({ axiosInstance: { get: (...a) => mockGet(...a) } }));
 jest.mock("./BookingTable", () => () => <div>SLOT TABLE</div>);
+jest.mock("../AmountBooking/AmountBooking", () => ({ equipment }) => <div>AMOUNT FORM {equipment.equipmentName}</div>);
 jest.mock("../SampleBooking/SampleBooking", () => ({ equipment }) => <div>SAMPLE FORM {equipment.equipmentName}</div>);
 
 beforeEach(() => { mockGet.mockReset(); mockSearch = "?equipmentId=e1"; });
@@ -15,6 +16,13 @@ test("sample-batch equipment opens the sample form", async () => {
   mockGet.mockResolvedValue({ data: { data: { equipmentId: "e1", equipmentName: "CHNS", bookingType: "batch" } } });
   render(<BookingEntry />);
   expect(await screen.findByText("SAMPLE FORM CHNS")).toBeTruthy();
+  expect(screen.queryByText("SLOT TABLE")).toBeNull();
+});
+
+test("amount-based equipment opens the litres form", async () => {
+  mockGet.mockResolvedValue({ data: { data: { equipmentId: "e1", equipmentName: "MilliQ", bookingType: "amount" } } });
+  render(<BookingEntry />);
+  expect(await screen.findByText("AMOUNT FORM MilliQ")).toBeTruthy();
   expect(screen.queryByText("SLOT TABLE")).toBeNull();
 });
 
