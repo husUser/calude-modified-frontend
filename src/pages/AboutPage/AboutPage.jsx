@@ -21,38 +21,65 @@ import {
   FaPlay,
 } from "react-icons/fa";
 import { MdCalendarToday, MdWarningAmber, MdBlock } from "react-icons/md";
+import useAuthUser from "react-auth-kit/hooks/useAuthUser";
 import "./AboutPage.css";
 
+// roles: 0 student, 1 operator, 2 TA, 3 admin, 4 super admin, 5 faculty.
+// Admin (3) and super admin (4) see every video; other roles see only theirs.
+// const tutorialVideos = [
+//   {
+//     id: "3713PO0zvlA&list=PLYvpaMsgiedk&index=6",
+//     roles: [0],
+//     title:
+//       "Login, Signup, and  How to Book Equipment and Track Booking Status Including Equipment Information",
+//   },
+//   {
+//     id: "DEh8_eXoP-o&list=PLYvpaMsgiedk&index=2",
+//     roles: [5],
+//     title: "Faculty Dashboard",
+//   },
+//   {
+//     id: "-31UqrQIWI0&list=PLYvpaMsgiedk&index=3",
+//     roles: [1],
+//     title: "In-charge / Operators Dashboard",
+//   },
+//   {
+//     id: "J885ZPBeinY&list=PLYvpaMsgiedk&index=4",
+//     roles: [2],
+//     title: "TA Dashboard",
+//   },
+//   {
+//     id: "S7sWh_vXMXE&list=PLYvpaMsgiedk&index=1",
+//     roles: [3],
+//     title: "Admin Dashboard",
+//   },
+//   {
+//     id: "uljBBEUenbo&list=PLYvpaMsgiedk&index=5",
+//     roles: [4],
+//     title: "Admin Dashboard",
+//   },
+// ];
 const tutorialVideos = [
   {
-    id: "kIEouFpj0yk",
-    title: "Login and Signup Steps",
-  },
-  {
-    id: "HpnewtNN99I",
+    id: "3713PO0zvlA",
+    roles: [0],
     title:
-      "How to Book Equipment and Track Booking Status Including Equipment Information",
+      "Login, Signup, and How to Book Equipment and Track Booking Status Including Equipment Information",
   },
-  {
-    id: "7qV6DK0lGYs",
-    title: "Faculty Dashboard",
-  },
-  {
-    id: "UHdl464SvPo",
-    title: "Incharge / Operators Dashboard",
-  },
-  {
-    id: "HGWRDKYquEw",
-    title: "TA Dashboard",
-  },
-  {
-    id: "TESzYCB1-MY",
-    title: "Admin Dashboard",
-  },
+  { id: "DEh8_eXoP-o", roles: [5], title: "Faculty Dashboard" },
+  { id: "-31UqrQIWI0", roles: [1], title: "In-charge / Operators Dashboard" },
+  { id: "J885ZPBeinY", roles: [2], title: "TA Dashboard" },
+  { id: "S7sWh_vXMXE", roles: [3], title: "Admin Dashboard" },
+  { id: "uljBBEUenbo", roles: [4], title: "Super Admin Dashboard" },
 ];
 
 const About = () => {
   const [activeVideo, setActiveVideo] = useState(null);
+  const auth = useAuthUser();
+  const role = auth?.userRole;
+  const visibleVideos = tutorialVideos.filter(
+    (video) => role === 3 || role === 4 || video.roles.includes(role),
+  );
 
   useEffect(() => {
     if (!activeVideo) return;
@@ -108,7 +135,7 @@ const About = () => {
             <h2 className="section-title">How to Use</h2>
           </div>
           <div className="video-grid">
-            {tutorialVideos?.map((video) => (
+            {visibleVideos.map((video) => (
               <button
                 type="button"
                 key={video.id}

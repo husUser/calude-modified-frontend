@@ -138,7 +138,9 @@ function DashboardHeader() {
               ),
             )}
 
-            {commonLinks.map((link, index) =>
+            {commonLinks
+              .filter((link) => link.to !== "/about" || role !== undefined)
+              .map((link, index) =>
               link.external ? (
                 <Nav.Link
                   key={`common-${index}`}

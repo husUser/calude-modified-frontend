@@ -58,14 +58,6 @@ const RoutesConfig = () => {
       />
       <Route path="/signup" element={<LogInSignUp />} />
       <Route
-        path="/about"
-        element={
-          <Layout>
-            <About />
-          </Layout>
-        }
-      />
-      <Route
         path="/information"
         element={
           <Layout>
@@ -117,6 +109,14 @@ const RoutesConfig = () => {
       />
       {/* Protected Routes - Require Authentication */}
       <Route element={<PrivateRoute />}>
+        <Route
+          path="/about"
+          element={
+            <Layout>
+              <About />
+            </Layout>
+          }
+        />
         <Route
           path="/dashboard"
           element={
