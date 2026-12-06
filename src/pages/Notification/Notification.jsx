@@ -89,7 +89,10 @@ function Notification() {
       toast.info("Notification deleted.");
       getAllNotifications();
     } catch (error) {
-      toast.error("Error deleting notification.");
+      // The server explains why (e.g. the notice was posted by someone else).
+      toast.error(
+        error?.response?.data?.message || "Error deleting notification."
+      );
       console.log(error);
     } finally {
       setIsDeleting(false);
@@ -116,7 +119,9 @@ function Notification() {
 
   // Table column config
   const columns = [
-    { field: "notificationMessage", headerName: "Notification Message", width: 850 },
+    { field: "notificationMessage", headerName: "Notification Message", width: 560 },
+    { field: "postedByName", headerName: "Posted By", width: 180 },
+    { field: "postedOn", headerName: "Posted On", width: 160 },
     {
       field: "action",
       headerName: "Action",
@@ -189,7 +194,7 @@ function Notification() {
 
         <div className={`${classes.listContainer}`}>
           <h2 className={`text-center text-decoration-underline m-4 ${classes.listTitle}`}>
-            List of Notifications Sent
+            All Notifications
           </h2>
 
           {notifications?.length > 0 ? (
@@ -198,6 +203,10 @@ function Notification() {
                 rows={notifications.map((n) => ({
                   id: n.notificationId, // ensure this matches backend
                   notificationMessage: n.notificationMessage,
+                  postedByName: n.postedByName,
+                  postedOn: n.createdAt
+                    ? new Date(n.createdAt).toLocaleDateString("en-GB")
+                    : "",
                 }))}
                 columns={columns}
                 initialState={{ pagination: { paginationModel } }}
@@ -208,7 +217,7 @@ function Notification() {
             </Paper>
           ) : (
             <h3 className="text-center text-white">
-              No notifications sent yet.
+              No notifications yet.
             </h3>
           )}
         </div>

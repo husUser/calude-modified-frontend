@@ -36,6 +36,7 @@ function DashboardHeader() {
       { to: "/EquipStatusUpdate", label: "Alter Equipment Status" },
       { to: "/operatorList", label: "Operator Dashboard" },
       { to: "/addEquipments", label: "Add Equipment" },
+      { to: "/notification", label: "Notification" },
       { to: "/myBookings", label: "My Booking" },
       { to: "/generateReport", label: "Report" },
       // { to: "/information", label: "Information" },
@@ -43,6 +44,7 @@ function DashboardHeader() {
     2: [
       { to: "/dashboard", label: "Home" },
       { to: "/operatorList", label: "Operator Dashboard" },
+      { to: "/notification", label: "Notification" },
       // { to: "/information", label: "Information" },
     ],
     3: [
