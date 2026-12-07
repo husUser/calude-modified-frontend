@@ -69,7 +69,7 @@ const tutorialVideos = [
   { id: "DEh8_eXoP-o", roles: [5], title: "Faculty Dashboard" },
   { id: "-31UqrQIWI0", roles: [1], title: "In-charge / Operators Dashboard" },
   { id: "J885ZPBeinY", roles: [2], title: "TA Dashboard" },
-  { id: "S7sWh_vXMXE", roles: [3], title: "Admin Dashboard" },
+  { id: "nFyyMDW1Q5g", roles: [3], title: "Admin Dashboard" },
   { id: "uljBBEUenbo", roles: [4], title: "Super Admin Dashboard" },
 ];
 
