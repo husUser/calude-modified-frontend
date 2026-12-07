@@ -50,7 +50,9 @@ function AddEquipment() {
     operatorId: "",
     workingStatus: true, // assuming default to true
     bookingType: "normal", // "batch" = sample-batch equipment such as CHNS
+    fundingAgencyId: "", // registered funding agency ("" = none chosen)
   });
+  const [agencies, setAgencies] = useState([]);
   const isBatch = signUpData.bookingType === "batch";
   const isAmount = signUpData.bookingType === "amount"; // MilliQ water (litres)
   const noSlots = isBatch || isAmount; // neither uses the slot-timings selector
@@ -68,6 +70,18 @@ function AddEquipment() {
     getOperators();
   }, []);
 
+  // Registered funding agencies for the dropdown.
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await axiosInstance.get("/funding/getAll");
+        setAgencies(res?.data?.agencies || []);
+      } catch (error) {
+        console.error("Error fetching funding agencies", error);
+      }
+    })();
+  }, []);
+
   const handleOperatorChange = (userId) => {
     setSignUpData((prev) => ({ ...prev, operatorId: userId }));
   };
@@ -82,6 +96,12 @@ function AddEquipment() {
 
     if (!noSlots && !isSelectionComplete(slotSelection)) {
       toast.error("Please select a time for every booking row.");
+      return;
+    }
+
+    // When agencies are registered, one must be chosen for the new equipment.
+    if (agencies.length > 0 && !signUpData.fundingAgencyId) {
+      toast.error("Please select the funding agency.");
       return;
     }
 
@@ -166,6 +186,7 @@ function AddEquipment() {
     { field: "equipmentName", headerName: "Equipment Name", width: 130 },
     { field: "equipmentModel", headerName: "Equipment Model", width: 130 },
     { field: "bookingTypeLabel", headerName: "Booking type", width: 120 },
+    { field: "fundingAgencyName", headerName: "Funding agency", width: 160 },
     { field: "guidelines", headerName: "Guideline", width: 220 },
     {
       field: "maxBookingsPerTwoWeeks",
@@ -225,6 +246,7 @@ function AddEquipment() {
                   height: `${
                     650 +
                     62 +
+                    62 + // funding agency select
                     (noSlots
                       ? 0
                       : 62 +
@@ -284,6 +306,20 @@ function AddEquipment() {
                         <option value="amount">
                           Amount based (e.g. MilliQ water)
                         </option>
+                      </select>
+                      <select
+                        className="form-select mb-4"
+                        name="fundingAgencyId"
+                        aria-label="Funding agency"
+                        value={signUpData.fundingAgencyId}
+                        onChange={handleInputChange}
+                      >
+                        <option value="">Funding agency</option>
+                        {agencies.map((a) => (
+                          <option key={a.fundingAgencyId} value={a.fundingAgencyId}>
+                            {a.agencyName}
+                          </option>
+                        ))}
                       </select>
                       <MDBTextArea
                         wrapperClass="mb-4"
@@ -395,6 +431,10 @@ function AddEquipment() {
                       : singleEquipment.bookingType === "amount"
                         ? "Amount based"
                         : "Normal",
+                  fundingAgencyName:
+                    agencies.find(
+                      (a) => a.fundingAgencyId === singleEquipment.fundingAgencyId,
+                    )?.agencyName || "-",
                   guidelines: singleEquipment.guidelines,
                   maxBookingsPerTwoWeeks:
                     singleEquipment.maxBookingsPerTwoWeeks,

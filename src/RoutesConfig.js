@@ -22,6 +22,7 @@ import EmailForPassword from "./pages/EmailForPassword/EmailForPassword.jsx";
 import ProfessorLogIn from "./pages/ProfessorLogIn/ProfessorLogIn.jsx";
 import EmailForPasswordForProfessors from "./pages/EmailForPassword/EmailForPasswordForProfessors.jsx";
 import AddProfessors from "./pages/AddProfessors/AddProfessors.jsx";
+import AddFundingAgency from "./pages/AddFundingAgency/AddFundingAgency.jsx";
 import ListOfUsers from "./pages/ListOfUsersForAdmin/ListOfUsers.jsx";
 import UserRoleUpdater from "./pages/userRoleUpdator/UserRoleUpdater.jsx";
 import VerifyStudent from "./pages/VerifyStudent/VerifyStudent.jsx";
@@ -171,6 +172,14 @@ const RoutesConfig = () => {
           element={
             <Layout showFooter={false}>
               <AddEquipment />
+            </Layout>
+          }
+        />
+        <Route
+          path="/addFundingAgency"
+          element={
+            <Layout showFooter={false}>
+              <AddFundingAgency />
             </Layout>
           }
         />

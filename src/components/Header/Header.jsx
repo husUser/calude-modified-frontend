@@ -1,5 +1,5 @@
-import React from "react";
-import { Navbar, Nav, Container, Button } from "react-bootstrap";
+import React, { useState } from "react";
+import { Navbar, Nav, NavDropdown, Container, Button } from "react-bootstrap";
 import { Link, useNavigate } from "react-router-dom";
 import useSignOut from "react-auth-kit/hooks/useSignOut";
 import useAuthUser from "react-auth-kit/hooks/useAuthUser";
@@ -11,6 +11,8 @@ function DashboardHeader() {
   const navigate = useNavigate();
   const auth = useAuthUser();
   const role = auth?.userRole;
+  // Controlled so that picking an item from a dropdown also closes the mobile menu.
+  const [expanded, setExpanded] = useState(false);
 
   const logOut = () => {
     signOut();
@@ -23,6 +25,18 @@ function DashboardHeader() {
   // 3  admin
   // 4  super-admin
   // 5   professor
+
+  // Admin and super admin: the equipment pages share one dropdown so the
+  // header stays short.
+  const equipmentMenu = {
+    label: "Equipment related",
+    children: [
+      { to: "/addEquipments", label: "Add Equipment" },
+      { to: "/addFundingAgency", label: "Funding Agency" },
+      { to: "/EquipStatusUpdate", label: "Alter Equipment Status" },
+      { to: "/blockBooking", label: "Block Booking" },
+    ],
+  };
 
   const navLinks = {
     0: [
@@ -49,13 +63,16 @@ function DashboardHeader() {
     ],
     3: [
       { to: "/dashboard", label: "Home" },
-      { to: "/addEquipments", label: "Add Equipment" },
-      { to: "/addProfessors", label: "Add Faculty" },
-      { to: "/ListOfAllUsers", label: "All Users" },
-      { to: "/userRoleUpdate", label: "Privilege" },
+      equipmentMenu,
+      {
+        label: "User related",
+        children: [
+          { to: "/addProfessors", label: "Add Faculty" },
+          { to: "/ListOfAllUsers", label: "All Users" },
+          { to: "/userRoleUpdate", label: "Privilege" },
+        ],
+      },
       // { to: "/deleteOldData", label: "Clean Old Data" },
-      { to: "/blockBooking", label: "Block Booking" },
-      { to: "/EquipStatusUpdate", label: "Alter Equipment Status" },
       { to: "/notification", label: "Notification" },
       // { to: "/information", label: "Information" },
       { to: "/myBookings", label: "My Booking" },
@@ -63,14 +80,17 @@ function DashboardHeader() {
     ],
     4: [
       { to: "/dashboard", label: "Home" },
-      { to: "/addEquipments", label: "Add Equipment" },
-      { to: "/addProfessors", label: "Add Faculty" },
-      { to: "/ListOfAllUsers", label: "All Users" },
-      { to: "/userRoleUpdate", label: "Privilege" },
-      { to: "/verifyStudent", label: "Verify Student" },
+      equipmentMenu,
+      {
+        label: "User related",
+        children: [
+          { to: "/addProfessors", label: "Add Faculty" },
+          { to: "/ListOfAllUsers", label: "All Users" },
+          { to: "/userRoleUpdate", label: "Privilege" },
+          { to: "/verifyStudent", label: "Verify Student" },
+        ],
+      },
       // { to: "/deleteOldData", label: "Clean Old Data" },
-      { to: "/blockBooking", label: "Block Booking" },
-      { to: "/EquipStatusUpdate", label: "Alter Equipment Status" },
       { to: "/notification", label: "Notification" },
       // { to: "/information", label: "Information" },
       { to: "/myBookings", label: "My Booking" },
@@ -97,6 +117,8 @@ function DashboardHeader() {
       variant="dark"
       sticky="top"
       collapseOnSelect
+      expanded={expanded}
+      onToggle={setExpanded}
     >
       <Container fluid className={classes.container}>
         {/* <Navbar.Brand as={Link} to="/dashboard" className={classes.brand}>
@@ -116,7 +138,27 @@ function DashboardHeader() {
         >
           <Nav className={`${classes.navLinks} me-auto`}>
             {navLinks[role]?.map((link, index) =>
-              link.external ? (
+              link.children ? (
+                <NavDropdown
+                  key={index}
+                  title={link.label}
+                  id={`nav-group-${index}`}
+                  className={classes.group}
+                  menuVariant="dark"
+                >
+                  {link.children.map((child) => (
+                    <NavDropdown.Item
+                      key={child.to}
+                      as={Link}
+                      to={child.to}
+                      className={classes.groupItem}
+                      onClick={() => setExpanded(false)}
+                    >
+                      {child.label}
+                    </NavDropdown.Item>
+                  ))}
+                </NavDropdown>
+              ) : link.external ? (
                 <Nav.Link
                   key={index}
                   href={link.to}

@@ -58,6 +58,8 @@ const MARGIN = { top: 30, left: 8, right: 8, bottom: 14 };
  * @param {Array}  args.records   rows from GET /report/getBookingReport
  * @param {string} args.fromDate  display string DD/MM/YYYY
  * @param {string} args.toDate    display string DD/MM/YYYY
+ * @param {string} [args.fundingAgencyName]  shown in the header when the report
+ *                                is limited to one funding agency
  * @param {string} [args.equipmentName]  shown in the header when the report
  *                                is for one equipment; omit for all equipment
  */
@@ -66,6 +68,7 @@ export function buildBookingReportPdf({
   fromDate,
   toDate,
   equipmentName,
+  fundingAgencyName,
 }) {
   const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
   const pageWidth = doc.internal.pageSize.getWidth();
@@ -83,6 +86,14 @@ export function buildBookingReportPdf({
     doc.text(
       `From: ${fromDate} - To: ${toDate}   |   Equipment: ${
         equipmentName || "All Equipment"
+      }${
+        fundingAgencyName
+          ? `   |   Funding agency: ${
+              fundingAgencyName.length > 40
+                ? `${fundingAgencyName.slice(0, 39)}...`
+                : fundingAgencyName
+            }`
+          : ""
       }`,
       MARGIN.left,
       21,

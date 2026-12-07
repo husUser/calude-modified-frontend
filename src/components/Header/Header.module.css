@@ -93,6 +93,49 @@
   width: 45%;
 }
 
+/* =========================================================
+   GROUPED MENUS (Equipment related / User related)
+   ========================================================= */
+
+.group :global(.dropdown-toggle) {
+  display: inline-flex;
+  align-items: center;
+  color: #ffffff !important;
+  font-size: 0.91rem;
+  font-weight: 500;
+  padding: 0.55rem 0.7rem !important;
+  margin: 0 1px;
+  border-radius: 7px;
+  white-space: nowrap;
+  transition: background-color 0.25s ease;
+}
+
+.group :global(.dropdown-toggle):hover,
+.group :global(.dropdown-toggle.show) {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.group :global(.dropdown-menu) {
+  background: #44527a;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 8px;
+  padding: 0.3rem;
+  min-width: 13rem;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+}
+
+.groupItem {
+  color: #ffffff !important;
+  font-size: 0.9rem;
+  border-radius: 6px;
+  padding: 0.5rem 0.8rem !important;
+}
+
+.groupItem:hover,
+.groupItem:focus {
+  background-color: rgba(255, 255, 255, 0.14) !important;
+}
+
 /* Keyboard accessibility */
 .link:focus-visible,
 .brand:focus-visible,
@@ -237,6 +280,12 @@
     padding-right: 0.45rem !important;
   }
 
+  .group :global(.dropdown-toggle) {
+    font-size: 0.82rem;
+    padding-left: 0.45rem !important;
+    padding-right: 0.45rem !important;
+  }
+
   .welcomeText {
     font-size: 0.8rem;
   }
@@ -285,6 +334,32 @@
     padding: 0.65rem 0.85rem !important;
     font-size: 0.92rem;
     border-radius: 7px;
+  }
+
+  .group {
+    width: 100%;
+  }
+
+  .group :global(.dropdown-toggle) {
+    width: 100%;
+    margin: 2px 0;
+    padding: 0.65rem 0.85rem !important;
+    font-size: 0.92rem;
+    justify-content: space-between;
+  }
+
+  .group :global(.dropdown-menu) {
+    position: static !important;
+    transform: none !important;
+    width: 100%;
+    margin: 0 0 4px;
+    box-shadow: none;
+    background: rgba(0, 0, 0, 0.18);
+  }
+
+  .groupItem {
+    padding: 0.65rem 1.4rem !important;
+    font-size: 0.9rem;
   }
 
   .link::after {
@@ -349,6 +424,11 @@
   }
 
   .link {
+    font-size: 0.88rem;
+    padding: 0.6rem 0.75rem !important;
+  }
+
+  .group :global(.dropdown-toggle) {
     font-size: 0.88rem;
     padding: 0.6rem 0.75rem !important;
   }

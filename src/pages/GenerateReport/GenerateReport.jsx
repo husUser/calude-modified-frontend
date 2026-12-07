@@ -36,6 +36,9 @@ function GenerateReport() {
   // "" = all equipment (the original total report)
   const [equipmentName, setEquipmentName] = useState("");
   const [equipmentNames, setEquipmentNames] = useState([]);
+  // "" = all agency funded (no funding filter)
+  const [fundingAgencyId, setFundingAgencyId] = useState("");
+  const [agencies, setAgencies] = useState([]);
 
   const isAllowed = REPORT_ROLES.includes(Number(auth?.userRole));
 
@@ -66,6 +69,29 @@ function GenerateReport() {
     };
   }, [isAllowed, authHeader]);
 
+  // Funding agency dropdown options. If this fails the other filters still work.
+  useEffect(() => {
+    if (!isAllowed) return undefined;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await axiosInstance.get("/funding/getAll", {
+          headers: { Authorization: authHeader },
+        });
+        if (!cancelled) setAgencies(res?.data?.agencies || []);
+      } catch (err) {
+        if (!cancelled) toast.error("Could not load the funding agency list.");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [isAllowed, authHeader]);
+
+  const agencyName =
+    agencies.find((a) => a.fundingAgencyId === fundingAgencyId)?.agencyName ||
+    "";
+
   const handleGenerate = async (e) => {
     e.preventDefault();
     if (loading) return;
@@ -86,6 +112,7 @@ function GenerateReport() {
           fromDate: toISO(fromDate),
           toDate: toISO(toDate),
           ...(equipmentName ? { equipmentName } : {}),
+          ...(fundingAgencyId ? { fundingAgencyId } : {}),
         },
         headers: { Authorization: authHeader },
       });
@@ -93,8 +120,8 @@ function GenerateReport() {
       const records = response?.data?.records || [];
       if (records.length === 0) {
         toast.warning(
-          equipmentName
-            ? "No booking records found for the selected equipment and date range."
+          equipmentName || fundingAgencyId
+            ? "No booking records found for the selected filters and date range."
             : "No booking records found for the selected date range.",
         );
         return;
@@ -108,12 +135,16 @@ function GenerateReport() {
         fromDate: toDMY(fromDate),
         toDate: toDMY(toDate),
         equipmentName,
+        fundingAgencyName: agencyName,
       });
       const equipmentPart = equipmentName
         ? `_${equipmentName.replace(/[^a-zA-Z0-9]+/g, "_")}`
         : "";
+      const agencyPart = agencyName
+        ? `_${agencyName.replace(/[^a-zA-Z0-9]+/g, "_")}`
+        : "";
       doc.save(
-        `Booking_Report${equipmentPart}_${toISO(fromDate)}_to_${toISO(toDate)}.pdf`,
+        `Booking_Report${equipmentPart}${agencyPart}_${toISO(fromDate)}_to_${toISO(toDate)}.pdf`,
       );
       toast.success("Booking report generated.");
     } catch (err) {
@@ -150,7 +181,7 @@ function GenerateReport() {
               Generate <span className="text-warning">Report</span>
             </h1>
             <h5 className="text-white">
-              Select a date range (and optionally one equipment) and generate a
+              Select a date range (and optionally one equipment or one funding agency) and generate a
               PDF report of the bookings made in that period. The report is built from the permanent booking
               records, so bookings that were later cancelled or deleted are
               still included.
@@ -185,6 +216,29 @@ function GenerateReport() {
                       {equipmentNames.map((name) => (
                         <option key={name} value={name}>
                           {name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className={classes.fieldGroup}>
+                    <label
+                      htmlFor="report-agency"
+                      className={classes.fieldLabel}
+                    >
+                      Funding Agency
+                    </label>
+                    <select
+                      id="report-agency"
+                      className="form-select"
+                      value={fundingAgencyId}
+                      onChange={(e) => setFundingAgencyId(e.target.value)}
+                      disabled={loading}
+                    >
+                      <option value="">All Agency Funded</option>
+                      {agencies.map((a) => (
+                        <option key={a.fundingAgencyId} value={a.fundingAgencyId}>
+                          {a.agencyName}
                         </option>
                       ))}
                     </select>

@@ -1,0 +1,31 @@
+.mainDash {
+  min-height: 100vh;
+}
+
+.counter {
+  font-size: 0.8rem;
+  text-align: right;
+  margin: -0.9rem 0 1rem;
+  color: #6b7280;
+}
+
+.counterFull {
+  color: #b42318;
+  font-weight: 600;
+}
+
+.listContainer {
+  width: min(900px, 96%);
+  margin: 3rem auto 4rem;
+  border-radius: 10px;
+}
+
+.listTitle {
+  color: #662249;
+}
+
+@media (max-width: 991.98px) {
+  .listContainer {
+    margin: 2rem auto 3rem;
+  }
+}
